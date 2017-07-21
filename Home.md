@@ -15,8 +15,9 @@ If authentication error occurs, print out the error message returns from api-ser
 For example:
 error: You must be logged in to the server (Unauthorized: x509: certificate has expired or is not yet valid)
 
-## Questions
-1. Because the authentication is done by a chain of authentication request, it is possible multiply errors will occur, so you will see the following message if a invalid token is used for authentication:
-error: You must be logged in to the server (Unauthorized:  [invalid bearer token, [invalid bearer token, [invalid bearer token, invalid bearer token, malformed JWS, only 1 segments]]])
+## Issue
+Because the authentication is done by a chain of authentication request, it is possible multiply errors will occur, so you will see the following message if a invalid token is used for authentication:
+`error: You must be logged in to the server (Unauthorized:  [invalid bearer token, [invalid bearer token, [invalid bearer token, invalid bearer token, malformed JWS, only 1 segments]]])`
 
+## Question
 2. Is there any security issue if the failure cause is returned to the caller?
