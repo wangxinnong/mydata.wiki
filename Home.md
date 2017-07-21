@@ -1,23 +1,65 @@
-I don't think we should let kubectl validate the certificate.
-It should be the responsibility of api-server to validate the certificate, not the kubectl.
-
-## Cause
-The cause of this issue is that when authentication fails, api-server only sets a 401 status and a response body of "Unauthorized" and never returns the authentication error to the caller.
-
-kubectl never uses this body. Instead it generates a fixed error message of "the server has asked for the client to provide credentials".
-
 ## Proposal
-### api-server
-Returns the authentication error in the response body when fail to authenticate to let the caller know what's the cause of authentication failure.
+Support for explicitly specifying the provider for api-server authentication which can be set:
+    in the kubeconfig file ( provider: ***)
+    by the kubectl CLI (–provider=***)
+    by the HTTP header using curl (-H "Authn-Provider: ***") or other REST client.
 
 ### kubectl
-If authentication error occurs, print out the error message returns from api-server's response body.
-For example:
-error: You must be logged in to the server (Unauthorized: x509: certificate has expired or is not yet valid)
+#### kubeconfig file
+Add an optional "provider" field to the section of users/use in the kubeconfig file like the following.
+```
+users:
+- name: userpass
+  user:
+    provider: keystone
+    password: uXFGweU9l35qcif
+    username: user
+- name: kubernetes-admin
+  user:
+    provider: cert
+    client-certificate-data: ****
+    client-key-data: ****
+```
+Authentication Type|Provider|Comment
+------------ | -------------|-------------
+basic auth|passwordfile,keystone|
+token|serviceacount,bootstrap,tokenfile,webhook	 
+client certificate|cert	 
+auth-provider|oidc	
 
-## Issue
-Because the authentication is done by a chain of authentication request, it is possible multiply errors will occur, so you will see the following message if a invalid token is used for authentication:
-`error: You must be logged in to the server (Unauthorized:  [invalid bearer token, [invalid bearer token, [invalid bearer token, invalid bearer token, malformed JWS, only 1 segments]]])`
+Auth-provider is supported by plugin. Currently there are 3 kinds: oidc, gcp, azure. All of them are authenticated by OIDCAuthenticator.
+###kubectl-cmd
+CLI of kubectl should support an optional "provider" option which can be passed to any command which communicates with api-server, e.g. kubectl get, kubectl create, kubectl delete, etc.
+`kubectl -username=user --password=password --provider=passwordfile get all`
 
-## Question
-2. Is there any security issue if the failure cause is returned to the caller?
+When accessing api-server by kubectl, a HTTP header of "Authn-Provider" will be added when authorization provider is set in the kubeconfig file or by CLI option.
+
+Authorization provider can be saved to kubeconfig file by Sub-command of "config set-credentials":
+`kubectl config set-credentials cluster-admin --provider=passwordfile --username=admin --password=uXFGweU9l35qcif`
+
+### curl or other REST client
+User can directly set Authn-Provider HTTP header when accessing api-server by curl or other REST client
+`curl -i -k  https://10.245.251.155:6443/api/v1/namespaces/deflt/p-iods -H "Authorization: Basic $userPass" -H "Authn-Provider:passwordfile"`
+
+##api-server
+When HTTP header of "Authn-Provider" is provided, api-server will only use the corresponding Authenticator Request to handle the authentication during the authentication handling of union.unionAuthRequestHandler.
+
+If there is no corresonding AuthenticatorRequest was found for the provider, an error will be thrown.
+###Authenticator Registration
+When Authenticator Requests are registered, they will be put into a map, taken the provider name as the key.
+They will still be put into the slice to keep the compatibility.
+Provider|Authenticator|Type
+proxy|requestHeaderAuthenticator|x509.Verifier
+passwordfile|AuthenticatorFromBasicAuthFile|basicauth.Authenticator
+keystone|AuthenticatorFromKeystoneURL|basicauth.Authenticator
+cert|AuthenticatorFromClientCAFile|x509.Authenticator
+tokenfile|AuthenticatorFromTokenFile|bearertoken.Authenticator
+serviceacount|ServiceAccountAuthenticatorFromServiceAccountKeyFiles|bearertoken.Authenticator
+bootstrap|BootstrapTokenAuthenticator|bearertoken.Authenticator
+oidc|AuthenticatorFromOIDCIssuerURL|bearertoken.Authenticator 
+webhook|WebhookTokenAuthenticator|bearertoken.Authenticator
+loopback|loopbackTokenAuthenticator|bearertoken.Authenticator
+### Authentication logic of union.unionAuthRequestHandler
+The union.unionAuthRequestHandler's Authentication logic will be changed as the following:
+If Authentication Provider Header is set, the corresponding Authenticator Request will be retrieved from HandlerMap and used for authentication,
+If it is not found, then find out the group.AuthenticatedGroupAdder or union.unionAuthRequestHandler from the slice of Handlers and let it handle the authentication.
