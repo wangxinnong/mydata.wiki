@@ -7,7 +7,7 @@ The cause of this issue is that when authentication fails, api-server only sets 
 kubectl never uses this body. Instead it generates a fixed error message of "the server has asked for the client to provide credentials".
 
 ## Proposal
-###api-server
+### api-server
 Returns the authentication error in the response body when fail to authenticate to let the caller know what's the cause of authentication failure.
 
 ### kubectl
