@@ -20,12 +20,12 @@ users:
     client-certificate-data: ****
     client-key-data: ****
 ```
-Authentication Type|Provider|Comment
------------- | ------------- | -------------
-basic auth|passwordfile,keystone|
+Authentication Type|Provider
+------------ | -------------
+basic auth|passwordfile,keystone
 token|serviceacount,bootstrap,tokenfile,webhook	 
 client certificate|cert	 
-auth-provider|oidc	
+auth-provider|oidc
 
 Auth-provider is supported by plugin. Currently there are 3 kinds: oidc, gcp, azure. All of them are authenticated by OIDCAuthenticator.
 ###kubectl-cmd
@@ -56,7 +56,7 @@ passwordfile|AuthenticatorFromBasicAuthFile|basicauth.Authenticator
 keystone|AuthenticatorFromKeystoneURL|basicauth.Authenticator
 cert|AuthenticatorFromClientCAFile|x509.Authenticator
 tokenfile|AuthenticatorFromTokenFile|bearertoken.Authenticator
-serviceacount|ServiceAccountAuthenticatorFromServiceAccountKeyFiles|bearertoken.Authenticator
+serviceacount|ServiceAccountAuthenticator FromServiceAccountKeyFiles|bearertoken.Authenticator
 bootstrap|BootstrapTokenAuthenticator|bearertoken.Authenticator
 oidc|AuthenticatorFromOIDCIssuerURL|bearertoken.Authenticator 
 webhook|WebhookTokenAuthenticator|bearertoken.Authenticator
