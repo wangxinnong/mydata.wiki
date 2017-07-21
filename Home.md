@@ -28,7 +28,8 @@ client certificate|cert
 auth-provider|oidc
 
 Auth-provider is supported by plugin. Currently there are 3 kinds: oidc, gcp, azure. All of them are authenticated by OIDCAuthenticator.
-###kubectl-cmd
+
+### kubectl-cmd
 CLI of kubectl should support an optional "provider" option which can be passed to any command which communicates with api-server, e.g. kubectl get, kubectl create, kubectl delete, etc.
 
 `kubectl -username=user --password=password --provider=passwordfile get all`
