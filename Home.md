@@ -41,11 +41,11 @@ Authorization provider can be saved to kubeconfig file by Sub-command of "config
 User can directly set Authn-Provider HTTP header when accessing api-server by curl or other REST client
 `curl -i -k  https://10.245.251.155:6443/api/v1/namespaces/deflt/p-iods -H "Authorization: Basic $userPass" -H "Authn-Provider:passwordfile"`
 
-##api-server
+## api-server
 When HTTP header of "Authn-Provider" is provided, api-server will only use the corresponding Authenticator Request to handle the authentication during the authentication handling of union.unionAuthRequestHandler.
 
 If there is no corresonding AuthenticatorRequest was found for the provider, an error will be thrown.
-###Authenticator Registration
+### Authenticator Registration
 When Authenticator Requests are registered, they will be put into a map, taken the provider name as the key.
 They will still be put into the slice to keep the compatibility.
 
@@ -61,7 +61,10 @@ bootstrap|BootstrapTokenAuthenticator|bearertoken.Authenticator
 oidc|AuthenticatorFromOIDCIssuerURL|bearertoken.Authenticator 
 webhook|WebhookTokenAuthenticator|bearertoken.Authenticator
 loopback|loopbackTokenAuthenticator|bearertoken.Authenticator
+
 ### Authentication logic of union.unionAuthRequestHandler
 The union.unionAuthRequestHandler's Authentication logic will be changed as the following:
-If Authentication Provider Header is set, the corresponding Authenticator Request will be retrieved from HandlerMap and used for authentication,
+
+If Authentication Provider Header is set, the corresponding Authenticator Request will be retrieved from HandlerMap and used for authentication.
+
 If it is not found, then find out the group.AuthenticatedGroupAdder or union.unionAuthRequestHandler from the slice of Handlers and let it handle the authentication.
