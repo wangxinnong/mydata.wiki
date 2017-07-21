@@ -1,3 +1,21 @@
+## Bug analysis
+* Basic auth information will only be sent to BasicAuth Authenticator (KeystoneAuthenticator and PasswordAuthenticator)
+* The BasicAuth authenticators will be called in order (local first, then remote). If any authenticator successfully authenticate the request, other authenticators in the chain will not be called.
+
+So the actual issue is that when we use kubectl or directly access api-server, we cannot specify which provider we want to use.
+
+For example, even multiple authentication providers are setup in the k8s cluster, for some users, they will only use Keystore for authentication, but for others will only use oidc.
+
+k8s will always try to authenticate the request by all the providers until one of them pass the authentication or all failed.
+
+Another disadvantage of the current design is that the credential (Basic Authorization Header or Bearer Token) contained in the HTTP header will be parsed repeatedly for the same kind of provider.
+
+For example, 2 basicauth.Authenticators will be created for Static Password File and Keystone Password
+
+req.BasicAuth() will be called basicauth.Authenticator.AuthenticateRequest, get "Authorization" header and decode the base64 encoded string and split it to username and password.
+
+Since the api-server is accessed very frequently, this will lead to a lower performance.
+
 ## Proposal
 Support for explicitly specifying the provider for api-server authentication which can be set:
 * in the kubeconfig file ( provider: ***)
