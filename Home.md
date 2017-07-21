@@ -7,8 +7,10 @@ kubectl never use this body, but generate a fixed error message of "the server h
 
 My Proposal is:
 - api-server
+
 Returns the authentication error in the response body when fail to authenticate to let the caller know what's the cause of authentication failure.
 - kubectl
+
 If authentication error occurs, print out the error message returns from api-server's response body.
 For example:
 error: You must be logged in to the server (Unauthorized: x509: certificate has expired or is not yet valid)
