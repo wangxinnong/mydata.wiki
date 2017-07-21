@@ -1,9 +1,8 @@
 ## Proposal
 Support for explicitly specifying the provider for api-server authentication which can be set:
-
-    in the kubeconfig file ( provider: ***)
-    by the kubectl CLI (–provider=***)
-    by the HTTP header using curl (-H "Authn-Provider: ***") or other REST client.
+* in the kubeconfig file ( provider: ***)
+* by the kubectl CLI (–provider=***)
+* by the HTTP header using curl (-H "Authn-Provider: ***") or other REST client.
 
 ## kubectl
 ### kubeconfig file
