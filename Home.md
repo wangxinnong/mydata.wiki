@@ -1,7 +1,10 @@
 ## Proposal
 Support for explicitly specifying the provider for api-server authentication which can be set:
+
     in the kubeconfig file ( provider: ***)
+
     by the kubectl CLI (–provider=***)
+
     by the HTTP header using curl (-H "Authn-Provider: ***") or other REST client.
 
 ## kubectl
@@ -30,15 +33,18 @@ auth-provider|oidc
 Auth-provider is supported by plugin. Currently there are 3 kinds: oidc, gcp, azure. All of them are authenticated by OIDCAuthenticator.
 ###kubectl-cmd
 CLI of kubectl should support an optional "provider" option which can be passed to any command which communicates with api-server, e.g. kubectl get, kubectl create, kubectl delete, etc.
+
 `kubectl -username=user --password=password --provider=passwordfile get all`
 
 When accessing api-server by kubectl, a HTTP header of "Authn-Provider" will be added when authorization provider is set in the kubeconfig file or by CLI option.
 
 Authorization provider can be saved to kubeconfig file by Sub-command of "config set-credentials":
+
 `kubectl config set-credentials cluster-admin --provider=passwordfile --username=admin --password=uXFGweU9l35qcif`
 
 ### curl or other REST client
-User can directly set Authn-Provider HTTP header when accessing api-server by curl or other REST client
+User can directly set Authn-Provider HTTP header when accessing api-server by curl or other REST client.
+
 `curl -i -k  https://10.245.251.155:6443/api/v1/namespaces/deflt/p-iods -H "Authorization: Basic $userPass" -H "Authn-Provider:passwordfile"`
 
 ## api-server
