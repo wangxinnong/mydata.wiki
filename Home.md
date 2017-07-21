@@ -49,6 +49,7 @@ If there is no corresonding AuthenticatorRequest was found for the provider, an 
 When Authenticator Requests are registered, they will be put into a map, taken the provider name as the key.
 They will still be put into the slice to keep the compatibility.
 Provider|Authenticator|Type
+------------ | -------------|-------------
 proxy|requestHeaderAuthenticator|x509.Verifier
 passwordfile|AuthenticatorFromBasicAuthFile|basicauth.Authenticator
 keystone|AuthenticatorFromKeystoneURL|basicauth.Authenticator
