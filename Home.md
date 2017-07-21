@@ -4,8 +4,8 @@ Support for explicitly specifying the provider for api-server authentication whi
     by the kubectl CLI (–provider=***)
     by the HTTP header using curl (-H "Authn-Provider: ***") or other REST client.
 
-### kubectl
-#### kubeconfig file
+## kubectl
+### kubeconfig file
 Add an optional "provider" field to the section of users/use in the kubeconfig file like the following.
 ```
 users:
@@ -21,7 +21,7 @@ users:
     client-key-data: ****
 ```
 Authentication Type|Provider|Comment
------------- | -------------|-------------
+------------ | ------------- | -------------
 basic auth|passwordfile,keystone|
 token|serviceacount,bootstrap,tokenfile,webhook	 
 client certificate|cert	 
@@ -48,8 +48,9 @@ If there is no corresonding AuthenticatorRequest was found for the provider, an 
 ###Authenticator Registration
 When Authenticator Requests are registered, they will be put into a map, taken the provider name as the key.
 They will still be put into the slice to keep the compatibility.
+
 Provider|Authenticator|Type
------------- | -------------|-------------
+------------ | ------------- | -------------
 proxy|requestHeaderAuthenticator|x509.Verifier
 passwordfile|AuthenticatorFromBasicAuthFile|basicauth.Authenticator
 keystone|AuthenticatorFromKeystoneURL|basicauth.Authenticator
